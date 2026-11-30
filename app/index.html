@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pottery Profile Arch-Draw - Ceramic Technical Drawing & Profile Reconstruction</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <!-- Offline jsPDF library for publication PDF export -->
+    <script src="static/js/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+    <!-- TOP NAVBAR -->
+    <header class="top-navbar">
+        <div class="brand">
+            <div class="brand-icon">⚱</div>
+            <div>
+                <div class="brand-title">POTTERY PROFILE ARCH-DRAW</div>
+                <div class="brand-subtitle">Archaeological Technical Drawing & Metric Reconstruction</div>
+            </div>
+        </div>
+
+        <!-- 6-STEP WORKFLOW PROGRESS -->
+        <nav class="workflow-steps">
+            <button class="step-btn active" data-step="1">
+                <span class="step-badge">1</span> Capture
+            </button>
+            <button class="step-btn" data-step="2">
+                <span class="step-badge">2</span> Grid & Level
+            </button>
+            <button class="step-btn" data-step="3">
+                <span class="step-badge">3</span> Radius Chart
+            </button>
+            <button class="step-btn" data-step="4">
+                <span class="step-badge">4</span> Thickness
+            </button>
+            <button class="step-btn" data-step="5">
+                <span class="step-badge">5</span> Profile Drawing
+            </button>
+            <button class="step-btn" data-step="6">
+                <span class="step-badge">6</span> Export
+            </button>
+        </nav>
+
+        <!-- VIEW SELECTOR & ACTIONS -->
+        <div class="nav-actions">
+            <div class="view-selector">
+                <button class="view-btn" data-view="workbench">Workbench</button>
+                <button class="view-btn active" data-view="split">Split View</button>
+                <button class="view-btn" data-view="drawing">Drawing Plate</button>
+            </div>
+            <button class="btn" id="undoBtn" title="Undo (Ctrl+Z)">↺</button>
+            <button class="btn" id="redoBtn" title="Redo (Ctrl+Y)">↻</button>
+        </div>
+    </header>
+
+    <!-- MAIN INTERFACE -->
+    <main class="main-layout">
+        <!-- SIDEBAR CONTROLS -->
+        <aside class="sidebar">
+
+            <!-- STEP 1: CAPTURE & SOURCE -->
+            <div class="step-tab-panel active" id="stepPanel1">
+                <div class="sidebar-header">Step 1: Input Image Source</div>
+
+                <div class="control-card">
+                    <div class="card-title">Flatbed Scanner / File Upload</div>
+                    <p style="font-size: 11px; color: var(--text-secondary);">
+                        Import high-resolution flatbed scan or camera photograph of pottery sherd.
+                    </p>
+                    <input type="file" id="scannerFileInput" accept="image/*,.pdf" style="display:none;">
+                    <button class="btn btn-primary" onclick="document.getElementById('scannerFileInput').click()">
+                        📁 Choose Image File / Scan
+                    </button>
+                    <div class="form-group" style="margin-top: 6px;">
+                        <label class="form-label">Scanner DPI Preset</label>
+                        <select class="form-select" id="scannerDpiSelect">
+                            <option value="300" selected>300 DPI (Standard Flatbed Scanner)</option>
+                            <option value="600">600 DPI (High-Resolution Scanner)</option>
+                            <option value="150">150 DPI (Quick Draft)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="card-title">Device Camera / Webcam</div>
+                    <p style="font-size: 11px; color: var(--text-secondary);">
+                        Live streaming from device camera, USB webcam, or document scanner.
+                    </p>
+                    <button class="btn" id="startCameraBtn">
+                        📷 Open Live Camera
+                    </button>
+                </div>
+
+                <div class="control-card">
+                    <div class="card-title">Preloaded Archaeological Samples</div>
+                    <p style="font-size: 11px; color: var(--text-secondary);">
+                        Test features immediately with calibrated sample pottery sherds:
+                    </p>
+                    <div style="display: flex; flex-direction: column; gap: 6px;">
+                        <button class="btn sample-sherd-btn" data-sample="0">
+                            🏺 Sample 1: Carinated Red-Slip Bowl
+                        </button>
+                        <button class="btn sample-sherd-btn" data-sample="1">
+                            🏺 Sample 2: Storage Jar with Grooves
+                        </button>
+                        <button class="btn sample-sherd-btn" data-sample="2">
+                            🏺 Sample 3: Fine Ware Beaker Rim
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: GRID & STANCE ALIGNMENT -->
+            <div class="step-tab-panel" id="stepPanel2">
+                <div class="sidebar-header">Step 2: Grid Frame & Alignment</div>
+
+                <div class="control-card">
+                    <div class="card-title">Grid Frame Calibration</div>
+                    <label style="font-size: 12px; display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="toggleGridCheckbox" checked> Show Metric Grid Frame
+                    </label>
+                    <label style="font-size: 12px; display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="toggleStanceCheckbox" checked> Show Rim Stance Baseline
+                    </label>
+                </div>
+
+                <div class="control-card">
+                    <div class="card-title">Stance Leveling (Orientation)</div>
+                    <p style="font-size: 11px; color: var(--text-secondary);">
+                        The sherd's rim lip must be perfectly horizontal ($0.0^\circ$) to establish correct stance.
+                    </p>
+                    <button class="btn btn-terracotta tool-btn" data-tool="level" id="autoLevelBtn">
+                        📐 2-Point Auto-Level Rim
+                    </button>
+                    <div class="form-group" style="margin-top: 8px;">
+                        <div class="form-label">
+                            <span>Fine Rotation</span>
+                            <span id="rotationValue">0.0°</span>
+                        </div>
+                        <input type="range" class="range-slider" id="rotationSlider" min="-45" max="45" step="0.1" value="0">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn rot-step-btn" data-step="-1">-1°</button>
+                        <button class="btn rot-step-btn" data-step="-0.1">-0.1°</button>
+                        <button class="btn rot-step-btn" data-step="0.1">+0.1°</button>
+                        <button class="btn rot-step-btn" data-step="1">+1°</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: RIM SIZE & RADIUS CHART -->
+            <div class="step-tab-panel" id="stepPanel3">
+                <div class="sidebar-header">Step 3: Rim Size & Radius Chart</div>
+
+                <div class="control-card">
+                    <div class="card-title">Appendix B: Radius Chart Overlay</div>
+                    <label style="font-size: 12px; display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="toggleChartOverlayCheckbox" checked> Show Concentric Arcs (1 - 25 cm)
+                    </label>
+                    <div class="form-group" style="margin-top: 6px;">
+                        <div class="form-label">Overlay Opacity</div>
+                        <input type="range" class="range-slider" id="chartOpacitySlider" min="0.1" max="1.0" step="0.05" value="0.75">
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="card-title">3-Point Circle Fit (Auto Rim)</div>
+                    <p style="font-size: 11px; color: var(--text-secondary);">
+                        Click 3 points along the broken rim curvature to automatically compute diameter!
+                    </p>
+                    <button class="btn btn-primary tool-btn" data-tool="radius3pt" id="fit3ptBtn">
+                        🎯 Pick 3 Points on Rim Arc
+                    </button>
+                </div>
+
+                <div class="control-card">
+                    <div class="card-title">Vessel Orifice Dimensions</div>
+                    <div class="metric-stat-box">
+                        <div class="stat-item">
+                            <div class="stat-label">Rim Radius (R)</div>
+                            <input type="number" id="rimRadiusInput" class="form-input" style="width: 80px; text-align: center; margin: 4px auto;" value="9.0" step="0.1" min="1" max="30">
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Rim Diameter (2R)</div>
+                            <div class="stat-value" id="rimDiameterDisplay">18.0 cm</div>
+                        </div>
+                    </div>
+                    <input type="range" class="range-slider" id="rimRadiusSlider" min="1.0" max="25.0" step="0.1" value="9.0">
+                </div>
+            </div>
+
+            <!-- STEP 4: THICKNESS MEASUREMENT -->
+            <div class="step-tab-panel" id="stepPanel4">
+                <div class="sidebar-header">Step 4: Wall Thickness</div>
+
+                <div class="control-card">
+                    <div class="card-title">Digital Caliper Tool</div>
+                    <div class="form-group">
+                        <label class="form-label">Measurement Location</label>
+                        <select class="form-select" id="caliperCategorySelect">
+                            <option value="Rim Lip">Rim Lip (Top)</option>
+                            <option value="Neck">Neck</option>
+                            <option value="Body Wall" selected>Body Wall (Mid)</option>
+                            <option value="Carination">Carination / Ridge</option>
+                            <option value="Base">Base / Foot</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary tool-btn" data-tool="caliper">
+                        📏 Click 2 Points to Measure
+                    </button>
+                </div>
+
+                <div class="control-card">
+                    <div class="card-title">Thickness Summary</div>
+                    <div class="metric-stat-box">
+                        <div class="stat-item">
+                            <div class="stat-label">Min Wall</div>
+                            <div class="stat-value" id="thicknessMinDisplay">4.8 mm</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Max Wall</div>
+                            <div class="stat-value" id="thicknessMaxDisplay">7.2 mm</div>
+                        </div>
+                    </div>
+                    <div class="stat-item" style="margin-top: 8px;">
+                        <div class="stat-label">Average Thickness</div>
+                        <div class="stat-value" id="thicknessAvgDisplay">6.0 mm</div>
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="card-title">Measurements Log</div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Location</th>
+                                <th>Thickness</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="thicknessTableBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- STEP 5: PROFILE TRACING & DETAILS -->
+            <div class="step-tab-panel" id="stepPanel5">
+                <div class="sidebar-header">Step 5: Profile Tracing & Details</div>
+
+                <div class="control-card">
+                    <div class="card-title">Contour Pen Tools</div>
+                    <button class="btn tool-btn" data-tool="traceOuter" style="color:#60a5fa;">
+                        ✏️ Trace Outer Profile (Exterior)
+                    </button>
+                    <button class="btn tool-btn" data-tool="traceInner" style="color:#34d399;">
+                        ✏️ Trace Inner Profile (Interior)
+                    </button>
+                    <button class="btn tool-btn" data-tool="detail" style="color:#fbbf24;">
+                        ➕ Add Exterior Detail Line / Groove
+                    </button>
+                </div>
+
+                <div class="control-card">
+                    <div class="card-title">Section View Rendering</div>
+                    <div style="display: flex; gap: 14px; font-size: 12px;">
+                        <label style="display: flex; align-items: center; gap: 6px;">
+                            <input type="radio" name="sectionFill" value="solid" checked> Solid Black Fill
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 6px;">
+                            <input type="radio" name="sectionFill" value="hatched"> 45° Hatching
+                        </label>
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <button class="btn" id="clearTracingBtn" style="color:var(--danger); border-color:var(--danger);">
+                        🗑️ Clear Tracing Profiles
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 6: EXPORT & PUBLISHING -->
+            <div class="step-tab-panel" id="stepPanel6">
+                <div class="sidebar-header">Step 6: Publication Export</div>
+
+                <div class="control-card">
+                    <div class="card-title">Archaeological Metadata</div>
+                    <div class="form-group">
+                        <label class="form-label">Sherd / Object ID</label>
+                        <input type="text" class="form-input" id="metaSherdId" value="POT-2026-001">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Site / Context</label>
+                        <input type="text" class="form-input" id="metaSite" value="Site Trench 4">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Vessel Class</label>
+                        <input type="text" class="form-input" id="metaVessel" value="Carinated Red-Slip Bowl">
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="card-title">Export Formats</div>
+                    <p style="font-size: 11px; color: var(--text-secondary);">
+                        All drawings strictly produced in publication-grade black (#000000) on white (#ffffff).
+                    </p>
+                    <button class="btn btn-primary" id="exportJpgBtn">
+                        🖼️ Export JPG (300 DPI High-Res)
+                    </button>
+                    <button class="btn btn-primary" id="exportPngBtn">
+                        🖼️ Export PNG (Lossless)
+                    </button>
+                    <label style="font-size: 11px; display: flex; align-items: center; gap: 6px;">
+                        <input type="checkbox" id="pngTransparentCheckbox"> Transparent Background
+                    </label>
+                    <button class="btn btn-terracotta" id="exportPdfBtn" style="margin-top: 6px;">
+                        📄 Export Publication PDF Plate
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- VIEWPORT AREA (DUAL / SPLIT CANVAS) -->
+        <section class="viewport-area">
+            <!-- WORKBENCH PANEL (Sherd scan, grid, stance, caliper, tracing) -->
+            <div class="canvas-panel" id="workbenchContainer" style="flex: 1;">
+                <div class="canvas-panel-header">
+                    <span>WORKBENCH: Sherd Capture, Stance Alignment & Tracing</span>
+                    <span style="font-weight: normal; color: var(--text-muted);">Pan & Drag Sherd to Align with Stance</span>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="workbenchCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- DRAWING PLATE PANEL (Pure publication black/white drawing) -->
+            <div class="canvas-panel" id="drawingContainer" style="flex: 1;">
+                <div class="canvas-panel-header">
+                    <span>TECHNICAL DRAWING: Left Inside Section | Right Outer Elevation</span>
+                    <span style="color: var(--accent); font-weight: bold;">Black Vector Drawing (#000000)</span>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="drawingCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- FLOATING TOOLBAR -->
+            <div class="floating-toolbar">
+                <button class="btn tool-btn active" data-tool="pan" title="Pan and Move Image">✋ Pan</button>
+                <button class="btn tool-btn" data-tool="level" title="Auto-Level Rim Horizontally">📐 Level Rim</button>
+                <button class="btn tool-btn" data-tool="radius3pt" title="Fit 3-Point Rim Circle">🎯 3-Pt Rim</button>
+                <button class="btn tool-btn" data-tool="caliper" title="Measure Wall Thickness">📏 Caliper</button>
+                <button class="btn tool-btn" data-tool="traceOuter" title="Trace Outer Contour">✏️ Outer</button>
+                <button class="btn tool-btn" data-tool="traceInner" title="Trace Inner Contour">✏️ Inner</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- LIVE CAMERA MODAL -->
+    <div class="modal-overlay" id="cameraModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Webcam / Document Camera Live View</span>
+                <button class="btn-xs-delete" id="closeCameraModalBtn" style="font-size: 16px;">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="video-container" id="cameraVideoContainer">
+                    <!-- Live video element inserted here -->
+                </div>
+                <p style="font-size: 11px; color: var(--text-secondary); text-align: center;">
+                    Align the pottery sherd's rim horizontally within the frame before capturing.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="captureSnapshotBtn">📸 Capture Snapshot</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div class="toast" id="toastNotification">Notification message</div>
+
+    <!-- APPLICATION SCRIPTS -->
+    <script src="static/js/assets.js"></script>
+    <script src="static/js/grid.js"></script>
+    <script src="static/js/radius_chart.js"></script>
+    <script src="static/js/thickness.js"></script>
+    <script src="static/js/drawing_engine.js"></script>
+    <script src="static/js/camera.js"></script>
+    <script src="static/js/export.js"></script>
+    <script src="static/js/app.js"></script>
+</body>
+</html>
