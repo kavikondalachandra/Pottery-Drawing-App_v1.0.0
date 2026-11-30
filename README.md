@@ -1,6 +1,7 @@
 # Pottery Profile Arch-Draw (Ceramic Technical Drawing & Metric Reconstruction)
 
 A user-friendly, cross-platform, publication-grade application designed for archaeologists, ceramic specialists, and illustrators to document pottery sherds and reconstruct vessel profiles.
+Concept Designed & Developed by K.S.Chandra, 2026, kavikondalaschandra@gmail.com
 
 ---
 
